@@ -50,8 +50,15 @@ def get_s3_client():
                 "boto3 is required for S3 operations. Install it with `pip install boto3`."
             )
         region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
-        cfg = Config(signature_version="s3v4") if Config is not None else None
-        _s3_client = boto3.client("s3", region_name=region, config=cfg)
+        cfg = (
+            Config(signature_version="s3v4", s3={"addressing_style": "virtual"})
+            if Config is not None
+            else None
+        )
+        endpoint_url = f"https://s3.{region}.amazonaws.com" if region else None
+        _s3_client = boto3.client(
+            "s3", region_name=region, endpoint_url=endpoint_url, config=cfg
+        )
     return _s3_client
 
 
