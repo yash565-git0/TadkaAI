@@ -1,0 +1,39 @@
+{
+  "family": "andaaz-se-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "2048",
+  "memory": "4096",
+  "ephemeralStorage": {
+    "sizeInGiB": 30
+  },
+  "taskRoleArn": "arn:aws:iam::712592480010:role/andaaz-se-ecs-task-role",
+  "executionRoleArn": "arn:aws:iam::712592480010:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "andaaz-se-worker",
+      "image": "712592480010.dkr.ecr.ap-south-1.amazonaws.com/andaaz-se-worker:latest",
+      "essential": true,
+      "command": ["python", "-m", "services.worker"],
+      "environment": [
+        {
+          "name": "S3_BUCKET",
+          "value": "andaaz-se"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "ap-south-1"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/andaaz-se-worker",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

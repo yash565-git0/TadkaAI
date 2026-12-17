@@ -1,0 +1,56 @@
+{
+  "video_id": "vid_001",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "duration_ms": 1245000,
+  "chunks": [
+    {
+      "idx": 0,
+      "start_ms": 0,
+      "end_ms": 600000,
+      "audio_s3": "s3://andaaz-se/audio/vid_001/chunk_00.wav"
+    },
+    {
+      "idx": 1,
+      "start_ms": 570000,
+      "end_ms": 1170000,
+      "audio_s3": "s3://andaaz-se/audio/vid_001/chunk_01.wav"
+    },
+    {
+      "idx": 2,
+      "start_ms": 1140000,
+      "end_ms": 1245000,
+      "audio_s3": "s3://andaaz-se/audio/vid_001/chunk_02.wav"
+    }
+  ],
+  "scene_cuts_ms": [
+    12400,
+    41200,
+    95600,
+    214000,
+    489000,
+    732000,
+    1024000
+  ],
+  "coarse_frames": [
+    {
+      "ms": 0,
+      "s3_uri": "s3://andaaz-se/frames/vid_001/coarse/t_00000000.jpg"
+    },
+    {
+      "ms": 2000,
+      "s3_uri": "s3://andaaz-se/frames/vid_001/coarse/t_00002000.jpg"
+    },
+    {
+      "ms": 4000,
+      "s3_uri": "s3://andaaz-se/frames/vid_001/coarse/t_00004000.jpg"
+    },
+    {
+      "ms": 6000,
+      "s3_uri": "s3://andaaz-se/frames/vid_001/coarse/t_00006000.jpg"
+    },
+    {
+      "ms": 8000,
+      "s3_uri": "s3://andaaz-se/frames/vid_001/coarse/t_00008000.jpg"
+    }
+  ]
+}

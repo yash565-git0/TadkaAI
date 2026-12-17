@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.pytest_cache/
+__pycache__/
+*.py[cod]
+Docs/
+media/*.mp4
+media/*.mov
+mocks/
+*.zip
