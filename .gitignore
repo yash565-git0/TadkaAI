@@ -1,8 +1,9 @@
 Docs/
-media/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 *.zip
-
-
+*.mp4
+*.mov
+*.wav
+*.jpg

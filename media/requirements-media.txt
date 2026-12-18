@@ -1,0 +1,4 @@
+scenedetect[opencv]
+opencv-python-headless
+numpy
+pytest
