@@ -272,7 +272,15 @@ def main() -> int:
     """CLI entrypoint for ECS Fargate worker."""
     try:
         video_id, raw_s3_key = parse_job_input()
-        process_video(video_id=video_id, raw_s3_key=raw_s3_key)
+        manifest = process_video(video_id=video_id, raw_s3_key=raw_s3_key)
+        if manifest is None:  # Layer 1 already done on an earlier run; Layer 2 may not be
+            manifest = s3_utils.read_json(
+                s3_utils.build_s3_uri(f"artifacts/{video_id}/manifest.json")
+            )
+        if os.environ.get("RUN_LAYER2", "1") != "0":
+            from discourse import pipeline
+
+            pipeline.run(video_id, manifest)
         return 0
     except Exception as exc:
         sys.stderr.write(f"Worker failed: {exc}\n")
