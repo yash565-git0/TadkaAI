@@ -18,7 +18,14 @@ Status goes `READY -> TRANSCRIBING -> DISCOURSE -> STATE_DONE` (or `FAILED`).
 |---|---|---|
 | `AWS_REGION` | yes | |
 | `S3_BUCKET` | yes | default `andaaz-se` |
-| `BEDROCK_MODEL_ID` | yes | Nova 2 Lite model or inference profile id in this account |
+| `ASR_BACKEND` | no | `transcribe` (default) or `sarvam` |
+| `SARVAM_API_KEY` | if sarvam | |
+| `SARVAM_MODE` | no | default `translit` (romanized Hinglish). `codemix` returns Devanagari for Hindi words |
+| `SARVAM_MODEL` / `SARVAM_LANGUAGE` | no | defaults `saaras:v4` / `hi-IN` |
+| `LLM_PROVIDER` | no | `bedrock` (default) or `gemini` |
+| `GEMINI_API_KEY` | if gemini | |
+| `GEMINI_MODEL_ID` / `GEMINI_FALLBACK_MODEL_ID` | no | defaults `gemini-2.5-flash` / `gemini-2.5-flash-lite` |
+| `BEDROCK_MODEL_ID` | if bedrock | Nova 2 Lite model or inference profile id in this account |
 | `BEDROCK_FALLBACK_MODEL_ID` | no | Claude Sonnet 4.6 id, used when Nova fails twice |
 | `TRANSCRIBE_VOCAB_PREFIX` | no | default `andaaz` |
 | `TRANSCRIBE_DIARIZATION` | no | `0` turns speaker labels off if the account/region rejects them with multi-language |
@@ -47,6 +54,16 @@ Live, once credentials exist:
 RUN_LIVE_AWS=1 AWS_REGION=... BEDROCK_MODEL_ID=... .venv/bin/python -m pytest -q discourse/tests/test_live.py -s
 LIVE_VIDEO_ID=vid_xxx RUN_LIVE_AWS=1 ...   # also runs the full pipeline on an uploaded video
 ```
+
+Without Transcribe/Bedrock access, use Sarvam + Gemini (keys in a gitignored `.env`):
+
+```
+set -a; . ./.env; set +a     # ASR_BACKEND=sarvam LLM_PROVIDER=gemini ...
+RUN_LIVE_AWS=1 .venv/bin/python -m pytest -q discourse/tests/test_live.py -k p0 -s   # agent on Gemini
+RUN_LIVE_SARVAM=1 .venv/bin/python -m pytest -q discourse/tests/test_sarvam.py -k live -s
+```
+
+Sarvam outputs are cached per chunk in `artifacts/{vid}/sarvam/`, so reruns are free.
 
 ## Not verified yet (needs the new AWS account)
 
