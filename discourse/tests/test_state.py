@@ -58,12 +58,12 @@ def test_update_rejects_bad_field_and_unknown_node():
     assert st.update_or_delete_node(s, "u_2", 2, "step_99", "text", "x").startswith("error")
 
 
-def test_strands_tools_mutate_same_state():
+def test_strands_tools_mutate_same_state_and_use_real_timestamps():
     s = RecipeState()
-    tools = {t.tool_name: t for t in st.make_tools(s)}
-    tools["tool_add_warning"](utt_id="u_1", ts_ms=1, text="No water", blocked_nouns=["water"])
-    out = tools["tool_add_ingredient"](utt_id="u_2", ts_ms=2, name="paani", value="1", unit="cup")
-    assert out.startswith("blocked")
-    tools["tool_add_tip"](utt_id="u_3", ts_ms=3, text="Garnish with kaju.")
-    tools["tool_add_tangent"](utt_id="u_4", ts_ms=4, text="Pinky's wedding story")
+    tools = {t.tool_name: t for t in st.make_tools(s, {"u_1": 1000, "u_2": 2000, "u_3": 3000, "u_4": 4000})}
+    tools["add_warning"](utt_id="u_1", text="No water", blocked_nouns=["water"])
+    assert tools["add_ingredient"](utt_id="u_2", name="paani", value="1", unit="cup").startswith("blocked")
+    tools["add_tip"](utt_id="u_3", text="Garnish with kaju.")
+    tools["add_tangent"](utt_id="u_4", text="Pinky's wedding story")
     assert len(s.suggestions_tips) == 1 and len(s.tangents_ignored) == 1
+    assert s.suggestions_tips[0].timestamp_ms == 3000

@@ -230,63 +230,74 @@ def summary(state: RecipeState) -> str:
     return "\n".join(lines) or "(empty)"
 
 
-def make_tools(state: RecipeState) -> list:
-    """Strands @tool wrappers bound to one RecipeState. No logic here: each calls one function above."""
+def make_tools(state: RecipeState, utt_times: dict[str, int]) -> list:
+    """Strands @tool wrappers bound to one RecipeState. No logic here: each calls one function above.
+
+    Tools take utt_id only; the timestamp comes from the real utterance, so the model can
+    never invent one. An unknown utt_id is reported back to the model as an error.
+    """
     from strands import tool
 
+    from discourse import state as _s  # tool names below shadow the module functions
+
+    def ts(utt_id: str) -> int:
+        if utt_id not in utt_times:
+            raise ValueError(f"unknown utt_id {utt_id!r}; use one from the list given")
+        return utt_times[utt_id]
+
     @tool
-    def tool_add_active_step(utt_id: str, ts_ms: int, text: str, triggers: list[str] | None = None) -> str:
+    def add_active_step(utt_id: str, text: str, triggers: list[str] | None = None) -> str:
         """ACTIVE_STEP: an action the cook is doing now. text is one clear English instruction."""
-        return add_active_step(state, utt_id, ts_ms, text, triggers)
+        return _s.add_active_step(state, utt_id, ts(utt_id), text, triggers)
 
     @tool
-    def tool_add_prep_step(utt_id: str, ts_ms: int, text: str) -> str:
-        """BEFORE_PREP: something that should have been done before cooking (e.g. 'gajar pehle se ghis ke rakhna')."""
-        return add_prep_step(state, utt_id, ts_ms, text)
+    def add_prep_step(utt_id: str, text: str) -> str:
+        """BEFORE_PREP: something that should be done before cooking starts (e.g. 'gajar pehle se ghis ke rakhna'), even if said late."""
+        return _s.add_prep_step(state, utt_id, ts(utt_id), text)
 
     @tool
-    def tool_add_ingredient(
-        utt_id: str, ts_ms: int, name: str, value: str | None = None, unit: str | None = None
-    ) -> str:
-        """Record an ingredient with a SPOKEN quantity. Leave value/unit empty if the cook gave none (e.g. 'thoda sa')."""
-        node_id = add_ingredient(state, utt_id, ts_ms, name, value, unit, "spoken" if value else "unknown")
+    def add_ingredient(utt_id: str, name: str, value: str | None = None, unit: str | None = None) -> str:
+        """Record an ingredient. Give value/unit ONLY if the cook said a number ('do chammach' -> 2 tbsp); for vague amounts ('thoda sa') leave them empty."""
+        node_id = _s.add_ingredient(
+            state, utt_id, ts(utt_id), name, value, unit, "spoken" if value else "unknown"
+        )
         return node_id or f"blocked: {name} is forbidden by a NEVER warning"
 
     @tool
-    def tool_add_warning(utt_id: str, ts_ms: int, text: str, blocked_nouns: list[str]) -> str:
-        """NEVER_WARNING: something the cook says must never be done. blocked_nouns are ingredients that must not be added (e.g. ['water'])."""
-        return add_warning(state, utt_id, ts_ms, text, blocked_nouns)
+    def add_warning(utt_id: str, text: str, blocked_nouns: list[str]) -> str:
+        """NEVER_WARNING: something that must never be done (e.g. 'paani mat daalna'). blocked_nouns: ingredients that must not be added, in English (e.g. ['water'])."""
+        return _s.add_warning(state, utt_id, ts(utt_id), text, blocked_nouns)
 
     @tool
-    def tool_update_or_delete_node(
-        utt_id: str, ts_ms: int, node_id: str, field: str | None = None, new: str | None = None, delete: bool = False
+    def update_or_delete_node(
+        utt_id: str, node_id: str, field: str | None = None, new: str | None = None, delete: bool = False
     ) -> str:
-        """BACKTRACK_EDIT: the cook corrects herself (e.g. 'do nahi, ek chammach'). Edit one field of an existing node or delete it."""
-        return update_or_delete_node(state, utt_id, ts_ms, node_id, field, new, delete)
+        """BACKTRACK_EDIT: the cook corrects herself (e.g. 'do nahi, ek chammach'). Edit one field (text, name, value, unit) of an EXISTING node_id, or delete it."""
+        return _s.update_or_delete_node(state, utt_id, ts(utt_id), node_id, field, new, delete)
 
     @tool
-    def tool_add_deferred_step(utt_id: str, ts_ms: int, text: str, insert_position: int) -> str:
-        """AFTER_FUTURE: a step the cook says to do later. insert_position is the steps_ordered index it belongs after."""
-        return add_deferred_step(state, utt_id, ts_ms, text, insert_position)
+    def add_deferred_step(utt_id: str, text: str, insert_position: int) -> str:
+        """AFTER_FUTURE: a step to do later (e.g. 'baad mein kaju daalenge'). insert_position: index in steps_ordered it belongs at."""
+        return _s.add_deferred_step(state, utt_id, ts(utt_id), text, insert_position)
 
     @tool
-    def tool_add_tip(utt_id: str, ts_ms: int, text: str) -> str:
+    def add_tip(utt_id: str, text: str) -> str:
         """SUGGESTION_TIP: optional advice, not a required step (e.g. 'chaho toh kaju daal sakte ho')."""
-        return add_tip(state, utt_id, ts_ms, text)
+        return _s.add_tip(state, utt_id, ts(utt_id), text)
 
     @tool
-    def tool_add_tangent(utt_id: str, ts_ms: int, text: str) -> str:
-        """TANGENT: talk unrelated to the dish being cooked (family stories, chatter). Kept out of the recipe."""
-        add_tangent(state, utt_id, ts_ms, text)
+    def add_tangent(utt_id: str, text: str) -> str:
+        """TANGENT: talk unrelated to the dish (family stories, chatter). Kept out of the recipe."""
+        _s.add_tangent(state, utt_id, ts(utt_id), text)
         return "ignored"
 
     return [
-        tool_add_active_step,
-        tool_add_prep_step,
-        tool_add_ingredient,
-        tool_add_warning,
-        tool_update_or_delete_node,
-        tool_add_deferred_step,
-        tool_add_tip,
-        tool_add_tangent,
+        add_active_step,
+        add_prep_step,
+        add_ingredient,
+        add_warning,
+        update_or_delete_node,
+        add_deferred_step,
+        add_tip,
+        add_tangent,
     ]
