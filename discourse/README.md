@@ -25,6 +25,7 @@ Status goes `READY -> TRANSCRIBING -> DISCOURSE -> STATE_DONE` (or `FAILED`).
 | `LLM_PROVIDER` | no | `bedrock` (default) or `gemini` |
 | `GEMINI_API_KEY` | if gemini | |
 | `GEMINI_MODEL_ID` / `GEMINI_FALLBACK_MODEL_ID` | no | defaults `gemini-2.5-flash` / `gemini-2.5-flash-lite` |
+| `LLM_BATCH` | no | utterances per LLM turn, default `16` (3x faster than 8 on a real 5 min video, same quality) |
 | `BEDROCK_MODEL_ID` | if bedrock | Nova 2 Lite model or inference profile id in this account |
 | `BEDROCK_FALLBACK_MODEL_ID` | no | Claude Sonnet 4.6 id, used when Nova fails twice |
 | `TRANSCRIBE_VOCAB_PREFIX` | no | default `andaaz` |
