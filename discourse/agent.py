@@ -24,7 +24,7 @@ from services.logging_utils import get_logger, log_stage
 
 logger = get_logger("andaaz_se.agent")
 
-BATCH = 8
+BATCH = int(os.environ.get("LLM_BATCH", "16"))  # utterances per LLM turn
 CONTEXT = 2
 
 TRIGGER_PATTERNS = {
@@ -58,8 +58,14 @@ def gemini_models() -> tuple[Any, Any | None]:
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set.")
 
+    from google import genai
+
+    # One shared client: Strands otherwise builds a client per request, and each one's
+    # async close fires after its event loop is gone ("Event loop is closed" noise).
+    client = genai.Client(api_key=key)
+
     def make(model_id: str) -> Any:
-        return GeminiModel(client_args={"api_key": key}, model_id=model_id, params={"temperature": 0.0})
+        return GeminiModel(client=client, model_id=model_id, params={"temperature": 0.0})
 
     fb_id = os.environ.get("GEMINI_FALLBACK_MODEL_ID", "gemini-2.5-flash-lite")
     return make(os.environ.get("GEMINI_MODEL_ID", "gemini-2.5-flash")), make(fb_id) if fb_id else None
@@ -186,6 +192,9 @@ def discourse_batch(
 ROUTER_PROMPT = """You build a recipe from a home cook's speech, one batch at a time, ONLY by calling tools.
 Dish: {dish}. For each utterance decide what it is and call the matching tool(s):
 - doing an action now -> add_active_step (and add_ingredient for each ingredient it adds)
+- add_ingredient only for an ingredient NOT already in the nodes below. A detail about a listed one
+  ('full fat doodh') -> update_or_delete_node on it. Add it again only for a second, separate portion
+  (more ghee at the end)
 - something that should have been done BEFORE cooking (even if said late, e.g. 'pehle se ... rakh lena') -> add_prep_step
 - 'never / mat karna' -> add_warning. blocked_nouns ONLY for an ingredient that must never go in at all
   ('paani mat daalna' -> ['water']). A warning about timing, amount or manner of something that IS used
@@ -196,7 +205,8 @@ Dish: {dish}. For each utterance decide what it is and call the matching tool(s)
   If the cook is doing it now, even at the end ('last mein main add kar raha hoon'), it is add_active_step
 - optional advice ('chaho toh', 'agar pasand ho') or an alternative / substitute ('khoya nahi hai toh
   gaadha doodh daal sakte ho') -> add_tip. Never add a substitute as a step or ingredient
-- reassurance or explanation ('tension mat lo', 'isse richness aati hai') is not a warning -> add_tip or no tool
+- reassurance, praise, reasons and commentary ('tension mat lo', 'isse richness aati hai', 'bahut simple
+  recipe hai', 'taste ultimate aata hai') -> no tool. add_tip only for advice a reader would act on
 - talk not about this dish -> add_tangent
 - pure filler or acknowledgements -> no tool.
 Quantities: only pass value/unit when a number was actually said; 'thoda sa' means leave them empty.
