@@ -8,7 +8,7 @@ nouns, ids, diffs) live here and are unit-tested without Bedrock.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, get_args
 
 from pydantic import ValidationError
 
@@ -20,6 +20,7 @@ from discourse.schemas import (
     Step,
     Tangent,
     TextNode,
+    Trigger,
     Warning,
 )
 
@@ -93,7 +94,7 @@ def add_active_step(
         utt_id=utt_id,
         timestamp_ms=ts_ms,
         text=text,
-        triggers=triggers or [],
+        triggers=[t for t in triggers or [] if t in get_args(Trigger)],  # drop model-invented labels
     )
     state.steps_ordered.append(node)
     _audit(state, ts_ms, utt_id, "add", node_id=node.node_id, new=text, reason="ACTIVE_STEP")

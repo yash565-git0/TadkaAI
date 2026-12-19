@@ -43,6 +43,12 @@ def test_warning_retroactively_removes_ingredient_and_synonyms_block():
     assert st.add_ingredient(s, "u_4", 4000, "Watermelon") is not None  # word match, not substring
 
 
+def test_unknown_triggers_are_dropped():
+    s = RecipeState()
+    st.add_active_step(s, "u_1", 1, "a", ["vague_qty", "made_up"])
+    assert s.steps_ordered[0].triggers == ["vague_qty"]
+
+
 def test_ids_are_never_reused_after_delete():
     s = RecipeState()
     a = st.add_active_step(s, "u_1", 1, "a")
