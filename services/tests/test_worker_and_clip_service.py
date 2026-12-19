@@ -258,9 +258,9 @@ def test_clip_service_burst_clip_and_silent(tmp_path: Path):
         json.dumps(
             {
                 "utterances": [
-                    {"speaker": "cook", "start_ms": 0, "end_ms": 5000},
-                    {"speaker": "background", "start_ms": 8000, "end_ms": 12000},
-                    {"speaker": "cook", "start_ms": 25000, "end_ms": 30000},
+                    {"speaker": "spk_0", "background_voice": False, "start_ms": 0, "end_ms": 5000},
+                    {"speaker": "spk_1", "background_voice": True, "start_ms": 8000, "end_ms": 12000},
+                    {"speaker": "spk_0", "background_voice": False, "start_ms": 25000, "end_ms": 30000},
                 ]
             }
         ).encode("utf-8"),
@@ -279,3 +279,13 @@ def test_clip_service_burst_clip_and_silent(tmp_path: Path):
             "window_end_ms": 25000,
         }
     ]
+
+
+def test_derive_silent_windows_ignores_background_voice():
+    utts = [
+        {"start_ms": 0, "end_ms": 5_000, "background_voice": False},
+        {"start_ms": 12_000, "end_ms": 13_000, "background_voice": True},
+        {"start_ms": 30_000, "end_ms": 31_000, "background_voice": False},
+        {"start_ms": 40_000, "end_ms": 41_000, "background_voice": False},
+    ]
+    assert clip_service.derive_silent_windows(utts) == [(5_000, 30_000)]

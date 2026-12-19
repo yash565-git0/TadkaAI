@@ -241,8 +241,7 @@ def derive_silent_windows(
     foreground = [
         u
         for u in utterances
-        if not u.get("is_background", False)
-        and str(u.get("speaker", "")).lower() != "background"
+        if not u.get("background_voice", False)
     ]
     foreground.sort(key=lambda u: int(u["start_ms"]))
 
