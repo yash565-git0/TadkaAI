@@ -187,13 +187,20 @@ ROUTER_PROMPT = """You build a recipe from a home cook's speech, one batch at a 
 Dish: {dish}. For each utterance decide what it is and call the matching tool(s):
 - doing an action now -> add_active_step (and add_ingredient for each ingredient it adds)
 - something that should have been done BEFORE cooking (even if said late, e.g. 'pehle se ... rakh lena') -> add_prep_step
-- 'never / mat karna' -> add_warning with the forbidden ingredients in English in blocked_nouns
-- a self-correction ('nahi nahi', 'do nahi ek', 'galat bola') -> update_or_delete_node on the EXISTING node_id below; do NOT add a new node
-- a step for later ('baad mein', 'last mein') -> add_deferred_step
-- optional advice ('chaho toh', 'agar pasand ho') -> add_tip
+- 'never / mat karna' -> add_warning. blocked_nouns ONLY for an ingredient that must never go in at all
+  ('paani mat daalna' -> ['water']). A warning about timing, amount or manner of something that IS used
+  ('cheeni late mat daalna', 'patli kadhai mat lena') gets blocked_nouns=[]
+- a self-correction ('nahi nahi', 'do nahi ek', 'galat bola') -> update_or_delete_node on the EXISTING node_id below; do NOT add a new node.
+  Offering an alternative ('agar X nahi dalna chahte toh Y') is NOT a correction: never delete or edit X for it
+- a step announced for later while doing something else now ('baad mein kaju daalenge') -> add_deferred_step.
+  If the cook is doing it now, even at the end ('last mein main add kar raha hoon'), it is add_active_step
+- optional advice ('chaho toh', 'agar pasand ho') or an alternative / substitute ('khoya nahi hai toh
+  gaadha doodh daal sakte ho') -> add_tip. Never add a substitute as a step or ingredient
+- reassurance or explanation ('tension mat lo', 'isse richness aati hai') is not a warning -> add_tip or no tool
 - talk not about this dish -> add_tangent
 - pure filler or acknowledgements -> no tool.
 Quantities: only pass value/unit when a number was actually said; 'thoda sa' means leave them empty.
+value is digits ('do' -> '2', 'aadha' -> '1/2', 'ek ya do' -> '1-2'). Write every step, tip and warning text in English.
 Current recipe nodes:
 {summary}"""
 
@@ -233,12 +240,13 @@ def route_batch(
         ],
         ensure_ascii=False,
     )
+    said = {u.utt_id: f"{u.raw_text} {u.clean_text}" for u in fg}
     snap = _snapshot(state)
     last_err: Exception | None = None
     for model in models:
         try:
             system = ROUTER_PROMPT.format(dish=state.recipe_title or "unknown", summary=st.summary(state))
-            new_agent(model, system, tools=st.make_tools(state, times))(prompt)
+            new_agent(model, system, tools=st.make_tools(state, times, said))(prompt)
             return
         except Exception as exc:  # noqa: BLE001
             last_err = exc
