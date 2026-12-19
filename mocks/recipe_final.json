@@ -1,0 +1,96 @@
+{
+  "video_id": "vid_001",
+  "title": "Dadi's Gajar ka Halwa",
+  "aggregated_ingredients": [
+    {"name": "Carrots (grated)", "total_estimate": "1 kg", "provenance": "spoken", "needs_verification": false},
+    {"name": "Ghee", "total_estimate": "1 tbsp", "provenance": "spoken", "needs_verification": false},
+    {"name": "Green cardamom powder", "total_estimate": "~0.5 tsp", "provenance": "visual_estimate", "needs_verification": true},
+    {"name": "Garam masala / green cardamom pods", "total_estimate": "unknown", "provenance": "unknown", "needs_verification": true}
+  ],
+  "prep_steps": [
+    {"step_id": "prep_01", "timestamp_ms": 36500, "instruction": "Grate 1 kg of carrots before you start cooking."}
+  ],
+  "steps": [
+    {
+      "step_id": "step_01",
+      "timestamp_ms": 78400,
+      "instruction": "Heat 1 tbsp ghee in a heavy kadhai.",
+      "heat_duration": "Medium flame, ~1 min",
+      "visual_checkpoint": "Ghee fully melted and shimmering, not smoking.",
+      "ingredients_used": [{"name": "Ghee", "value": "1", "unit": "tbsp", "basis": "spoken (corrected from 2)", "confidence": 1.0, "provenance": "spoken"}],
+      "badges": [],
+      "conflict": null,
+      "proof_frames": {
+        "pre": "s3://andaaz-se/frames/vid_001/burst/evt_010/t_00077000.jpg",
+        "mid": "s3://andaaz-se/frames/vid_001/burst/evt_010/t_00080000.jpg",
+        "post": "s3://andaaz-se/frames/vid_001/burst/evt_010/t_00084000.jpg"
+      },
+      "clip_s3_uri": "s3://andaaz-se/clips/vid_001/step_01.mp4",
+      "warnings": ["Never add water; the carrots release their own water."],
+      "tips": []
+    },
+    {
+      "step_id": "step_02",
+      "timestamp_ms": 142100,
+      "instruction": "Add ~0.5 tsp green cardamom powder to the carrots on low flame.",
+      "heat_duration": "Low flame (sim), ~2 mins",
+      "visual_checkpoint": "Carrots turn deep orange-red with almost no steam and slight ghee gloss at pan edges.",
+      "ingredients_used": [{"name": "Green cardamom powder", "value": "0.5", "unit": "tsp", "basis": "two-finger pinch", "confidence": 0.65, "provenance": "visual_estimate"}],
+      "badges": ["yellow_verify"],
+      "conflict": null,
+      "proof_frames": {
+        "pre": "s3://andaaz-se/frames/vid_001/burst/evt_014/t_00141000.jpg",
+        "mid": "s3://andaaz-se/frames/vid_001/burst/evt_014/t_00143300.jpg",
+        "post": "s3://andaaz-se/frames/vid_001/burst/evt_014/t_00146000.jpg"
+      },
+      "clip_s3_uri": "s3://andaaz-se/clips/vid_001/step_02.mp4",
+      "warnings": [],
+      "tips": []
+    },
+    {
+      "step_id": "step_03",
+      "timestamp_ms": 312000,
+      "instruction": "Sprinkle a pinch of spice on top (audio says garam masala, video shows cardamom pods — confirm).",
+      "heat_duration": "Low flame",
+      "visual_checkpoint": "Spice evenly dusted over the surface.",
+      "ingredients_used": [{"name": "Garam masala", "value": null, "unit": null, "basis": "unknown", "confidence": 0.0, "provenance": "unknown"}],
+      "badges": ["red_conflict", "yellow_verify"],
+      "conflict": {
+        "type": "AUDIO_VIDEO_MISMATCH",
+        "audio_entity": "garam masala",
+        "video_entity": "green cardamom pods",
+        "audio_utt_id": "u_016",
+        "proof_frame": "s3://andaaz-se/frames/vid_001/burst/evt_016/t_00313500.jpg",
+        "resolution": null
+      },
+      "proof_frames": {
+        "pre": "s3://andaaz-se/frames/vid_001/burst/evt_016/t_00311000.jpg",
+        "mid": "s3://andaaz-se/frames/vid_001/burst/evt_016/t_00313500.jpg",
+        "post": "s3://andaaz-se/frames/vid_001/burst/evt_016/t_00316000.jpg"
+      },
+      "clip_s3_uri": "s3://andaaz-se/clips/vid_001/step_03.mp4",
+      "warnings": [],
+      "tips": []
+    },
+    {
+      "step_id": "step_04",
+      "timestamp_ms": 352000,
+      "instruction": "Keep roasting (bhunna): stir and scrape the bottom every 30s until ghee separates at the edges.",
+      "heat_duration": "Low-medium flame, ~10–15 mins",
+      "visual_checkpoint": "Glossy ghee pools at the kadhai edges and the halwa pulls away from the sides.",
+      "ingredients_used": [],
+      "badges": [],
+      "conflict": null,
+      "proof_frames": {
+        "pre": "s3://andaaz-se/frames/vid_001/burst/evt_017/t_00351000.jpg",
+        "mid": "s3://andaaz-se/frames/vid_001/burst/evt_017/t_00355000.jpg",
+        "post": "s3://andaaz-se/frames/vid_001/burst/evt_017/t_00358000.jpg"
+      },
+      "clip_s3_uri": "s3://andaaz-se/clips/vid_001/step_04.mp4",
+      "warnings": [],
+      "tips": []
+    }
+  ],
+  "warnings_never": ["Never add water; the carrots release their own water."],
+  "suggestions_tips": ["Optionally garnish with cashews and almonds."]
+}
