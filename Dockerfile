@@ -22,5 +22,6 @@ RUN if [ -f media/requirements-media.txt ]; then \
     fi
 
 COPY services/ ./services/
+COPY discourse/ ./discourse/
 
 CMD ["python", "-m", "services.worker"]
