@@ -8,3 +8,5 @@ media/*.mp4
 media/*.mov
 mocks/
 *.zip
+.venv/
+**/tests/

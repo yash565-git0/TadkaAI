@@ -34,6 +34,9 @@ VALID_STAGES = (
     "AUDIO_DONE",
     "COARSE_DONE",
     "READY",
+    "TRANSCRIBING",
+    "DISCOURSE",
+    "STATE_DONE",
     "FAILED",
 )
 

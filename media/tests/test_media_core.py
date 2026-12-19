@@ -177,3 +177,29 @@ def test_sample_silent_gaps_filters_short_windows_and_samples_15s(
         assert FRAME_NAME_RE.match(Path(s["local_path"]).name)
         assert s["window_start_ms"] == 15_000
         assert s["window_end_ms"] == 50_000
+
+
+def test_extract_clean_audio_seek_is_sample_accurate(tmp_path: Path) -> None:
+    """Audio cut at start_ms must begin exactly there, not at the previous keyframe."""
+    import shutil
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("ffmpeg not on PATH")
+    src = tmp_path / "src.mp4"
+    # Silence for 4 s then a tone; keyframes only every 10 s.
+    subprocess.run(
+        [ffmpeg, "-loglevel", "error", "-y",
+         "-f", "lavfi", "-i", "aevalsrc='if(gte(t,4),sin(2*PI*440*t),0)':s=16000:d=12",
+         "-f", "lavfi", "-i", "testsrc=size=160x120:rate=25",
+         "-t", "12", "-g", "250", "-c:v", "libx264", "-c:a", "aac", str(src)],
+        check=True,
+    )
+    out_wav = str(tmp_path / "cut.wav")
+    media_core.extract_clean_audio(str(src), out_wav, start_ms=4000, dur_ms=6000)
+
+    with wave.open(out_wav, "rb") as wf:
+        assert abs(wf.getnframes() / wf.getframerate() - 6.0) < 0.1
+        head = np.frombuffer(wf.readframes(1600), dtype=np.int16)  # first 0.1 s
+    assert np.abs(head).mean() > 500, "cut starts in silence: seek snapped to a keyframe"

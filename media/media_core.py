@@ -295,8 +295,18 @@ def chunk_video(
     return chunks
 
 
-def extract_clean_audio(video_path: str, out_wav: str) -> str:
-    """Extract 16 kHz mono PCM WAV with highpass + afftdn noise cleanup (M-02)."""
+def extract_clean_audio(
+    video_path: str,
+    out_wav: str,
+    start_ms: int | None = None,
+    dur_ms: int | None = None,
+) -> str:
+    """Extract 16 kHz mono PCM WAV with highpass + afftdn noise cleanup (M-02).
+
+    start_ms/dur_ms cut the audio from the source with a decode-accurate seek
+    (-ss after -i), so chunk audio starts exactly at start_ms instead of at the
+    previous keyframe of a stream-copied chunk.
+    """
     if not os.path.isfile(video_path):
         raise FileNotFoundError(f"Video file not found: {video_path}")
 
@@ -311,6 +321,8 @@ def extract_clean_audio(video_path: str, out_wav: str) -> str:
             "-y",
             "-i",
             video_path,
+            *(["-ss", f"{start_ms / 1000.0:.3f}"] if start_ms is not None else []),
+            *(["-t", f"{dur_ms / 1000.0:.3f}"] if dur_ms is not None else []),
             "-vn",
             "-ac",
             "1",
