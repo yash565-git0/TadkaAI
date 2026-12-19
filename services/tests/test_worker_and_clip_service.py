@@ -75,7 +75,7 @@ class _StubMediaCore:
     def chunk_video(self, video_path: str, out_dir: str, **kwargs) -> list[dict]:
         return [{"idx": 0, "start_ms": 0, "end_ms": 90_000, "chunk_path": video_path}]
 
-    def extract_clean_audio(self, video_path: str, out_wav: str) -> str:
+    def extract_clean_audio(self, video_path: str, out_wav: str, **kwargs) -> str:
         Path(out_wav).write_bytes(b"RIFF-WAV")
         return out_wav
 

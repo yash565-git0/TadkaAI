@@ -167,7 +167,14 @@ def process_video(
         for ch in raw_chunks:
             idx = int(ch["idx"])
             local_wav = audio_dir / f"chunk_{idx:02d}.wav"
-            out_wav = media_core.extract_clean_audio(ch["chunk_path"], str(local_wav))
+            # Cut from the source, not the stream-copied chunk: copy-mode chunks start at
+            # the previous keyframe, which would shift every transcript timestamp.
+            out_wav = media_core.extract_clean_audio(
+                str(local_source),
+                str(local_wav),
+                start_ms=int(ch["start_ms"]),
+                dur_ms=int(ch["end_ms"]) - int(ch["start_ms"]),
+            )
             audio_uri = s3_utils.build_s3_uri(
                 f"audio/{video_id}/chunk_{idx:02d}.wav", bucket=bucket
             )
