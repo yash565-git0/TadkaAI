@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from pydantic import ValidationError
+
 from discourse.schemas import (
     AuditEntry,
     DeferredStep,
@@ -213,7 +215,10 @@ def update_or_delete_node(
         _audit(state, ts_ms, utt_id, "blocked", node_id=node_id, field=field, old=old, new=new,
                reason="NEVER_WARNING blocks rename")
         return f"error: {new!r} is blocked by a NEVER warning"
-    setattr(node, field, new)
+    try:
+        setattr(node, field, new)
+    except ValidationError as exc:
+        return f"error: invalid {field}={new!r}: {exc.errors()[0]['msg']}"
     _audit(state, ts_ms, utt_id, "update", node_id=node_id, field=field, old=old, new=new, reason=reason)
     return f"updated {node_id}.{field}: {old!r} -> {new!r}"
 

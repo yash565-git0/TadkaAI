@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Trigger = Literal["vague_qty", "deictic", "visual_cue"]
 Provenance = Literal["spoken", "visual_estimate", "unknown"]
@@ -27,6 +27,8 @@ class Utterance(BaseModel):
 class TextNode(BaseModel):
     """Shape shared by prep_before, suggestions_tips and steps_ordered items."""
 
+    model_config = ConfigDict(validate_assignment=True)  # LLM edits are type-checked
+
     node_id: str
     utt_id: str
     timestamp_ms: int
@@ -46,6 +48,8 @@ class Warning(TextNode):
 
 
 class Ingredient(BaseModel):
+    model_config = ConfigDict(validate_assignment=True)
+
     node_id: str
     name: str
     value: str | None = None

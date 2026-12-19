@@ -56,6 +56,11 @@ def test_update_rejects_bad_field_and_unknown_node():
     a = st.add_active_step(s, "u_1", 1, "a")
     assert st.update_or_delete_node(s, "u_2", 2, a, "node_id", "x").startswith("error")
     assert st.update_or_delete_node(s, "u_2", 2, "step_99", "text", "x").startswith("error")
+    d = st.add_deferred_step(s, "u_3", 3, "garnish", 1)
+    assert st.update_or_delete_node(s, "u_4", 4, d, "insert_position", "later").startswith("error")
+    assert st.update_or_delete_node(s, "u_4", 4, d, "insert_position", "2").startswith("updated")
+    assert s.steps_deferred[0].insert_position == 2
+    assert [e.op for e in s.audit_log].count("update") == 1
 
 
 def test_strands_tools_mutate_same_state_and_use_real_timestamps():
