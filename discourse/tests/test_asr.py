@@ -85,6 +85,18 @@ def test_assign_speakers_picks_cook_per_chunk():
     ]
 
 
+def test_assign_speakers_keeps_split_chef_label():
+    """Real video: diarization gave the chef's intro its own label. A label that says any
+    culinary word stays with the cook; only non-cooking chatter is background."""
+    words = asr.assign_speakers([
+        _w("gajar", 0, 1, "spk_0"), _w("ghee", 2, 3, "spk_0"),
+        _w("wedding", 4, 5, "spk_1"), _w("halwa", 6, 7, "spk_1"),
+        _w("cricket", 8, 9, "spk_2"),
+    ])
+    assert [w["background_voice"] for w in words] == [False, False, False, False, True]
+    assert {w["speaker_id"] for w in words[:4]} == {"spk_0"}
+
+
 def test_segment_boundaries_and_checkpoints():
     words = asr.assign_speakers([
         _w("ghee", 0, 500), _w("daalo.", 600, 1000),          # sentence end

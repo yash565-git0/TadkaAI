@@ -253,7 +253,9 @@ def normalize(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def assign_speakers(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Speaker labels reset per chunk, so pick the cook per chunk: most culinary-vocab hits
-    (tie: most words) -> 'spk_0'; everyone else is background.
+    (tie: most words) -> 'spk_0'. Other speakers are background only if they never say a
+    culinary word: diarization often splits one chef into two labels (intro vs. cooking voice),
+    and dropping the chef's own lines is worse than keeping a helper's cooking remark.
 
     ponytail: per-chunk vocab heuristic; switch to voice embeddings if a second cook talks a lot.
     """
@@ -264,7 +266,7 @@ def assign_speakers(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
         stats[1] += 1
     cook = {c: max(s, key=lambda k: (s[k][0], s[k][1])) for c, s in by_chunk.items()}
     for w in words:
-        if w["speaker"] == cook[w["chunk"]]:
+        if w["speaker"] == cook[w["chunk"]] or by_chunk[w["chunk"]][w["speaker"]][0] > 0:
             w["speaker_id"], w["background_voice"] = "spk_0", False
         else:
             w["speaker_id"] = f"spk_{w['chunk']}_{w['speaker'].removeprefix('spk_')}"
