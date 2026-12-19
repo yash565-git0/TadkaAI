@@ -42,6 +42,29 @@ def regex_triggers(text: str) -> list[str]:
 # ---------------------------------------------------------------- models
 
 
+def llm_models() -> tuple[Any, Any | None]:
+    """(primary, fallback) Strands models. LLM_PROVIDER=bedrock (default) or gemini."""
+    if os.environ.get("LLM_PROVIDER", "bedrock") == "gemini":
+        return gemini_models()
+    return bedrock_models()
+
+
+def gemini_models() -> tuple[Any, Any | None]:
+    """Gemini API (free tier) stand-in until Bedrock access exists. Fallback uses a
+    separate model so a per-model free-tier rate limit does not stop the pipeline."""
+    from strands.models.gemini import GeminiModel
+
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY is not set.")
+
+    def make(model_id: str) -> Any:
+        return GeminiModel(client_args={"api_key": key}, model_id=model_id, params={"temperature": 0.0})
+
+    fb_id = os.environ.get("GEMINI_FALLBACK_MODEL_ID", "gemini-2.5-flash-lite")
+    return make(os.environ.get("GEMINI_MODEL_ID", "gemini-2.5-flash")), make(fb_id) if fb_id else None
+
+
 def bedrock_models() -> tuple[Any, Any | None]:
     """(primary, fallback) BedrockModel from env. IDs must be verified per account (Phase 7)."""
     from strands.models import BedrockModel
