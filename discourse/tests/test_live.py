@@ -28,7 +28,7 @@ def test_live_bedrock_handles_p0_edge_cases():
         for u in json.loads(MOCK_UTTS.read_text())
     ]
     state = RecipeState()
-    primary, fallback = agent.bedrock_models()
+    primary, fallback = agent.llm_models()
     utts = agent.process(raw, state, primary, fallback)
     print(json.dumps(state.model_dump(), indent=2, ensure_ascii=False))
 

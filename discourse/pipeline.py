@@ -10,7 +10,7 @@ import os
 import time
 from typing import Any, Callable
 
-from discourse import agent, asr
+from discourse import agent, asr, sarvam_asr
 from discourse.schemas import RecipeState
 from services import s3_utils
 from services.logging_utils import get_logger, log_stage
@@ -24,6 +24,7 @@ def run(
     bucket: str | None = None,
     s3_client: Any = None,
     transcribe_client: Any = None,
+    sarvam_client: Any = None,
     models: tuple[Any, Any | None] | None = None,
     new_agent: Callable[..., Any] = agent.default_agent_factory,
 ) -> dict[str, Any] | None:
@@ -40,13 +41,18 @@ def run(
     try:
         t0 = time.perf_counter()
         status("TRANSCRIBING", chunk_count=len(manifest["chunks"]))
-        if transcribe_client is None:
-            import boto3
+        if os.environ.get("ASR_BACKEND", "transcribe") == "sarvam":
+            words = sarvam_asr.transcribe_manifest(
+                video_id, manifest, bucket=bucket, s3_client=s3_client, sarvam_client=sarvam_client
+            )
+        else:
+            if transcribe_client is None:
+                import boto3
 
-            transcribe_client = boto3.client("transcribe", region_name=os.environ.get("AWS_REGION"))
-        words = asr.transcribe_manifest(
-            video_id, manifest, transcribe_client, bucket=bucket or s3_utils.DEFAULT_BUCKET, s3_client=s3_client
-        )
+                transcribe_client = boto3.client("transcribe", region_name=os.environ.get("AWS_REGION"))
+            words = asr.transcribe_manifest(
+                video_id, manifest, transcribe_client, bucket=bucket or s3_utils.DEFAULT_BUCKET, s3_client=s3_client
+            )
         raw_utts, checkpoints = asr.segment(asr.assign_speakers(words))
         log_stage(logger, video_id, "TRANSCRIBED", elapsed_ms=(time.perf_counter() - t0) * 1000,
                   words=len(words), utterances=len(raw_utts))
@@ -54,7 +60,7 @@ def run(
         t0 = time.perf_counter()
         status("DISCOURSE", utterance_count=len(raw_utts))
         state = RecipeState(checkpoints=checkpoints)
-        primary, fallback = models or agent.bedrock_models()
+        primary, fallback = models or agent.llm_models()
         utterances = agent.process(raw_utts, state, primary, fallback, new_agent=new_agent, video_id=video_id)
 
         # utterances.json first: recipe_state.json is the "done" marker for idempotency.

@@ -203,8 +203,12 @@ def chunk_video(
     threshold_ms: int = 480_000,
     chunk_ms: int = 600_000,
     overlap_ms: int = 30_000,
+    min_tail_ms: int = 15_000,
 ) -> list[dict]:
     """Split videos longer than threshold_ms into overlapping chunks (M-02).
+
+    A tail shorter than min_tail_ms is folded into the last chunk instead of becoming
+    its own chunk, which would be almost entirely overlap (transcribed and paid twice).
 
     Returns:
         [{"idx": int, "start_ms": int, "end_ms": int, "chunk_path": str}, ...]
@@ -233,7 +237,8 @@ def chunk_video(
     idx = 0
     start_ms = 0
     while start_ms < duration_ms:
-        target_dur_ms = min(chunk_ms, duration_ms - start_ms)
+        remaining_ms = duration_ms - start_ms
+        target_dur_ms = remaining_ms if remaining_ms <= chunk_ms + min_tail_ms else chunk_ms
         chunk_path = os.path.join(out_dir, f"chunk_{idx:02d}.mp4")
 
         start_s = f"{start_ms / 1000.0:.3f}"
@@ -287,7 +292,7 @@ def chunk_video(
             }
         )
 
-        if start_ms + chunk_ms >= duration_ms:
+        if start_ms + target_dur_ms >= duration_ms:
             break
         start_ms += stride_ms
         idx += 1

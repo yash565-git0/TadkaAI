@@ -35,12 +35,33 @@ def test_done_criteria():
 
 def test_warning_retroactively_removes_ingredient_and_synonyms_block():
     s = RecipeState()
-    st.add_ingredient(s, "u_1", 1000, "Pani", "1", "cup")
+    st.add_ingredient(s, "u_1", 1000, "Pani")  # mentioned, no quantity: likely a misroute
     st.add_warning(s, "u_2", 2000, "Paani mat daalna.", ["water"])
     assert s.ingredients == []
     assert s.audit_log[-1].op == "delete"
     assert st.add_ingredient(s, "u_3", 3000, "jal") is None
     assert st.add_ingredient(s, "u_4", 4000, "Watermelon") is not None  # word match, not substring
+
+
+def test_timing_warning_does_not_delete_measured_ingredient():
+    """Real video: 'cheeni late mat daalna' must not wipe '1/2 kilo cheeni'."""
+    s = RecipeState()
+    st.add_ingredient(s, "u_1", 1000, "cheeni", "1/2", "kilo")
+    st.add_warning(s, "u_2", 2000, "Do not add sugar late", ["sugar"])
+    assert [i.name for i in s.ingredients] == ["cheeni"]
+    assert s.warnings_never[0].blocked_nouns == []
+    assert any(e.op == "blocked" and e.old == ["sugar"] for e in s.audit_log)
+    assert st.add_ingredient(s, "u_3", 3000, "sugar", "1", "tbsp") is not None
+
+
+def test_warning_without_adding_verb_bans_nothing():
+    """Real video: 'moti gajar mat lijiye' (don't take thick carrots) banned carrots."""
+    s = RecipeState()
+    st.add_warning(s, "u_1", 1000, "Do not take very thick carrots", ["carrots"], said="bahut zyada moti mat lijiye")
+    assert s.warnings_never[0].blocked_nouns == []
+    assert st.add_ingredient(s, "u_2", 2000, "carrots", "2", "kg") is not None
+    st.add_warning(s, "u_3", 3000, "Never add water", ["water"], said="paani bilkul mat daalna")
+    assert s.warnings_never[1].blocked_nouns == ["water"]
 
 
 def test_unknown_triggers_are_dropped():

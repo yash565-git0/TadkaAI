@@ -203,3 +203,25 @@ def test_extract_clean_audio_seek_is_sample_accurate(tmp_path: Path) -> None:
         assert abs(wf.getnframes() / wf.getframerate() - 6.0) < 0.1
         head = np.frombuffer(wf.readframes(1600), dtype=np.int16)  # first 0.1 s
     assert np.abs(head).mean() > 500, "cut starts in silence: seek snapped to a keyframe"
+
+
+def test_chunk_video_folds_short_tail_into_last_chunk(tmp_path: Path) -> None:
+    """80.2 s video, 50 s chunks, 20 s overlap: the last 0.2 s must not become a third chunk."""
+    import shutil
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("ffmpeg not on PATH")
+    src = tmp_path / "src.mp4"
+    subprocess.run(
+        [ffmpeg, "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=160x120:rate=25",
+         "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", "80.2", "-g", "25",
+         "-c:v", "libx264", "-c:a", "aac", str(src)],
+        check=True,
+    )
+    chunks = media_core.chunk_video(
+        str(src), str(tmp_path / "out"), threshold_ms=60_000, chunk_ms=50_000, overlap_ms=20_000, min_tail_ms=5_000
+    )
+    assert [c["start_ms"] for c in chunks] == [0, 30_000]
+    assert chunks[-1]["end_ms"] >= 80_000

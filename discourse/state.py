@@ -143,17 +143,38 @@ def add_ingredient(
     return node.node_id
 
 
+# A NEVER warning bans an ingredient only when the cook's own words are about adding it.
+# 'moti gajar mat lijiye' (don't take thick carrots) must not ban carrots.
+_ADD_VERB = re.compile(r"\b(daal\w*|dal(o|na|ne|en|iye|enge|ein|te)?|add\w*|mila\w*|put\w*|pour\w*|use|istemal)\b", re.I)
+
+
 def add_warning(
-    state: RecipeState, utt_id: str, ts_ms: int, text: str, blocked: list[str] | None = None
+    state: RecipeState, utt_id: str, ts_ms: int, text: str, blocked: list[str] | None = None,
+    said: str | None = None,
 ) -> str:
-    """Add a NEVER warning; also removes any already-added ingredient it now blocks."""
+    """Add a NEVER warning; also removes any already-added ingredient it now blocks.
+
+    An ingredient the cook gave a spoken quantity for was really added, so a warning
+    naming it is about timing or manner ('cheeni late mat daalna'), not a ban: that
+    noun is dropped from blocked_nouns instead of deleting the ingredient.
+    """
+    nouns = {b.strip().lower() for b in blocked or [] if b.strip()}
+    if said is not None and not _ADD_VERB.search(said):
+        if nouns:
+            _audit(state, ts_ms, utt_id, "blocked", old=sorted(nouns), reason="not banned: no adding verb in the speech")
+        nouns = set()
+    spoken = set().union(*(_words(i.name) for i in state.ingredients if i.provenance == "spoken" and i.value))
+    kept = {n for n in nouns if not _expand([n]) & spoken}
     node = Warning(
         node_id=_next_id(state, "warnings_never"),
         utt_id=utt_id,
         timestamp_ms=ts_ms,
         text=text,
-        blocked_nouns=sorted({b.strip().lower() for b in blocked or [] if b.strip()}),
+        blocked_nouns=sorted(kept),
     )
+    if nouns - kept:
+        _audit(state, ts_ms, utt_id, "blocked", node_id=node.node_id, old=sorted(nouns - kept),
+               reason="not banned: already added with a spoken quantity")
     state.warnings_never.append(node)
     _audit(state, ts_ms, utt_id, "add", node_id=node.node_id, new=text, reason="NEVER_WARNING")
 
@@ -236,7 +257,7 @@ def summary(state: RecipeState) -> str:
     return "\n".join(lines) or "(empty)"
 
 
-def make_tools(state: RecipeState, utt_times: dict[str, int]) -> list:
+def make_tools(state: RecipeState, utt_times: dict[str, int], utt_said: dict[str, str] | None = None) -> list:
     """Strands @tool wrappers bound to one RecipeState. No logic here: each calls one function above.
 
     Tools take utt_id only; the timestamp comes from the real utterance, so the model can
@@ -272,7 +293,7 @@ def make_tools(state: RecipeState, utt_times: dict[str, int]) -> list:
     @tool
     def add_warning(utt_id: str, text: str, blocked_nouns: list[str]) -> str:
         """NEVER_WARNING: something that must never be done (e.g. 'paani mat daalna'). blocked_nouns: ingredients that must not be added, in English (e.g. ['water'])."""
-        return _s.add_warning(state, utt_id, ts(utt_id), text, blocked_nouns)
+        return _s.add_warning(state, utt_id, ts(utt_id), text, blocked_nouns, (utt_said or {}).get(utt_id))
 
     @tool
     def update_or_delete_node(
