@@ -2,33 +2,125 @@
   "recipe_title": "Gajar ka Halwa",
   "active_topic": "gajar_ka_halwa",
   "prep_before": [
-    {"node_id": "prep_01", "utt_id": "u_005", "timestamp_ms": 36500, "text": "Grate 1 kg of carrots beforehand and keep them ready."}
+    {
+      "node_id": "prep_01",
+      "utt_id": "u_005",
+      "timestamp_ms": 36500,
+      "text": "Grate 1 kg of carrots beforehand and keep them ready."
+    }
   ],
   "ingredients": [
-    {"node_id": "ing_01", "name": "Carrots", "value": "1", "unit": "kg", "provenance": "spoken", "utt_id": "u_005"},
-    {"node_id": "ing_02", "name": "Ghee", "value": "1", "unit": "tbsp", "provenance": "spoken", "utt_id": "u_010"},
-    {"node_id": "ing_03", "name": "Green cardamom", "value": null, "unit": null, "provenance": "unknown", "utt_id": "u_014"},
-    {"node_id": "ing_04", "name": "Garam masala", "value": null, "unit": null, "provenance": "unknown", "utt_id": "u_016"}
+    {
+      "node_id": "ing_01",
+      "name": "Carrots",
+      "value": "1",
+      "unit": "kg",
+      "provenance": "spoken",
+      "utt_id": "u_005"
+    },
+    {
+      "node_id": "ing_02",
+      "name": "Ghee",
+      "value": "1",
+      "unit": "tbsp",
+      "provenance": "spoken",
+      "utt_id": "u_010"
+    },
+    {
+      "node_id": "ing_03",
+      "name": "Green cardamom",
+      "value": null,
+      "unit": null,
+      "provenance": "unknown",
+      "utt_id": "u_014"
+    },
+    {
+      "node_id": "ing_04",
+      "name": "Garam masala",
+      "value": null,
+      "unit": null,
+      "provenance": "unknown",
+      "utt_id": "u_016"
+    }
   ],
   "steps_ordered": [
-    {"node_id": "step_01", "utt_id": "u_010", "timestamp_ms": 78400, "text": "Add 1 tbsp ghee to the kadhai."},
-    {"node_id": "step_02", "utt_id": "u_014", "timestamp_ms": 142100, "text": "Add a little cardamom to the grated carrots on low flame.", "triggers": ["vague_qty", "deictic", "visual_cue"]},
-    {"node_id": "step_03", "utt_id": "u_016", "timestamp_ms": 312000, "text": "Sprinkle a little garam masala on top.", "triggers": ["vague_qty"]},
-    {"node_id": "step_04", "utt_id": "u_017", "timestamp_ms": 352000, "text": "Keep roasting until ghee separates at the edges.", "triggers": ["visual_cue"]}
+    {
+      "node_id": "step_01",
+      "utt_id": "u_010",
+      "timestamp_ms": 78400,
+      "text": "Add 1 tbsp ghee to the kadhai."
+    },
+    {
+      "node_id": "step_02",
+      "utt_id": "u_014",
+      "timestamp_ms": 142100,
+      "text": "Add a little cardamom to the grated carrots on low flame.",
+      "triggers": [
+        "vague_qty",
+        "deictic",
+        "visual_cue"
+      ]
+    },
+    {
+      "node_id": "step_03",
+      "utt_id": "u_016",
+      "timestamp_ms": 312000,
+      "text": "Sprinkle a little garam masala on top.",
+      "triggers": [
+        "vague_qty"
+      ]
+    },
+    {
+      "node_id": "step_04",
+      "utt_id": "u_017",
+      "timestamp_ms": 352000,
+      "text": "Keep roasting until ghee separates at the edges.",
+      "triggers": [
+        "visual_cue"
+      ]
+    }
   ],
   "steps_deferred": [],
   "warnings_never": [
-    {"node_id": "warn_01", "utt_id": "u_008", "timestamp_ms": 61000, "text": "Never add water; the carrots release their own water.", "blocked_nouns": ["water"]}
+    {
+      "node_id": "warn_01",
+      "utt_id": "u_008",
+      "timestamp_ms": 61000,
+      "text": "Never add water; the carrots release their own water.",
+      "blocked_nouns": [
+        "water"
+      ]
+    }
   ],
   "suggestions_tips": [
-    {"node_id": "tip_01", "utt_id": "u_019", "timestamp_ms": 402000, "text": "Optionally garnish with cashews and almonds."}
+    {
+      "node_id": "tip_01",
+      "utt_id": "u_019",
+      "timestamp_ms": 402000,
+      "text": "Optionally garnish with cashews and almonds."
+    }
   ],
   "tangents_ignored": [
-    {"utt_id": "u_003", "timestamp_ms": 21000, "text": "Made this at Pinky's wedding; everyone praised it.", "reason": "off_topic_story"}
+    {
+      "utt_id": "u_003",
+      "timestamp_ms": 21000,
+      "text": "Made this at Pinky's wedding; everyone praised it.",
+      "reason": "off_topic_story"
+    }
   ],
   "pending_actions": [],
   "conflicts": [],
+  "checkpoints": [],
   "audit_log": [
-    {"ts_ms": 84100, "utt_id": "u_010", "op": "update", "node_id": "ing_02", "field": "value", "old": "2", "new": "1", "reason": "BACKTRACK_EDIT: 'do nahi ek chammach'"}
+    {
+      "ts_ms": 84100,
+      "utt_id": "u_010",
+      "op": "update",
+      "node_id": "ing_02",
+      "field": "value",
+      "old": "2",
+      "new": "1",
+      "reason": "BACKTRACK_EDIT: 'do nahi ek chammach'"
+    }
   ]
 }
