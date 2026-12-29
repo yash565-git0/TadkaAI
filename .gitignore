@@ -7,3 +7,6 @@ __pycache__/
 *.mov
 *.wav
 *.jpg
+
+# Temporary status note
+media/PERSON_1B_STATUS.md
